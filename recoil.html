@@ -4548,7 +4548,10 @@ const ROLES = {
   SUPPORT: { ko: '서포터', col: '#ff9ad0', out: 0.88, in: 1.00, desc: '자신과 팀원을 회복·강화, 대신 약함' },
   UTILITY: { ko: '유틸',   col: '#c8f07a', out: 1.00, in: 1.00, desc: '다인전 특화 · 다루기 굉장히 어려움' }
 };
+const HEAD_K = 1.3, HEAD_UP = 2.0;   // 공통 그림체: 머리를 1.3배 크고 둥글게 (그림만, 판정은 그대로)
 const ROLE_ORDER = ['DEALER', 'TANK', 'SUPPORT', 'UTILITY'];
+CHARS.RAZE.headGroups = [7, 8, 13]; CHARS.ORIN.headGroups = [9];
+
 const roleOf = id => ROLES[(CHARS[id] || {}).role] || ROLES.UTILITY;
 const CHAR_LIST = ['RAZE', 'ORIN', 'KAI', 'AURA', 'DRAKO'];
 const UNIQUE_PICK_MIN = 8;   // 캐릭터가 8명 이상이 되면 팀 대전(2:2 · 4:4)에서 같은 캐릭터 중복 선택 불가
@@ -4568,6 +4571,38 @@ const GBREAK_STUN   = 50;
 const FREE_STATES = new Set(['idle', 'walk', 'run', 'jump', 'fall', 'crouch']);
 const SKILL_MOVE = { s1: 'Q', s2: 'E', s3: 'R' };
 const skillId = (f, slot) => (f.onGround ? '' : 'a') + SKILL_MOVE[slot];   // 공중이면 공중 전용 스킬
+// ---------------------------------------------------------------------
+// 공통 그림체: 머리를 크고 둥글게 (작고 단단한 비율 · 약 3.5등신) — 그림만 바뀌고 판정·움직임은 그대로
+//   머리 그룹에 속한 그림(얼굴·머리카락·모자·뿔·투구)을 머리 중심 기준으로 확대해서 그림
+// ---------------------------------------------------------------------
+function headXf(J, p) {
+  const c = J.head, o = vadd(c, J.hu, HEAD_UP * (HEAD_K - 1) / 0.3);
+  return V(o.x + (p.x - c.x) * HEAD_K, o.y + (p.y - c.y) * HEAD_K);
+}
+function headScaler(R, J, groups) {
+  // 머리는 크게 '그리기만' 하고, 맞는 판정은 원래 크기 그대로 둠 (숙이기 회피 등 게임 판정이 바뀌지 않게)
+  const isH = g => groups.includes(g), X = p => headXf(J, p), near = p => Math.hypot(p.x - J.head.x, p.y - J.head.y) < 6.5;
+  return {
+    cap(a, b, r1, r2, m, g, h) {
+      if (!isH(g)) return R.cap(a, b, r1, r2, m, g, h);
+      if (h) R.addHurt(Math.min(a.x - r1, b.x - r2), Math.min(a.y - r1, b.y - r2), Math.max(a.x + r1, b.x + r2), Math.max(a.y + r1, b.y + r2));
+      R.cap(X(a), X(b), r1 * HEAD_K, r2 * HEAD_K, m, g, false);
+    },
+    ell(c, rx, ry, rot, m, g, h) {
+      if (!isH(g)) return R.ell(c, rx, ry, rot, m, g, h);
+      if (h) { const hw = Math.hypot(rx * Math.cos(rot), ry * Math.sin(rot)), hh = Math.hypot(rx * Math.sin(rot), ry * Math.cos(rot)); R.addHurt(c.x - hw, c.y - hh, c.x + hw, c.y + hh); }
+      R.ell(X(c), rx * HEAD_K, ry * HEAD_K, rot, m, g, false);
+    },
+    poly(pts, m, g, h) {
+      if (!isH(g)) return R.poly(pts, m, g, h);
+      if (h) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of pts) { a = Math.min(a, p.x); b = Math.min(b, p.y); c = Math.max(c, p.x); d = Math.max(d, p.y); } R.addHurt(a, b, c, d); }
+      R.poly(pts.map(X), m, g, false);
+    },
+    dot: (p, c) => R.dot(near(p) ? X(p) : p, c),
+    dline: (a, b, c) => near(a) && near(b) ? R.dline(X(a), X(b), c) : R.dline(a, b, c),
+    get back() { return R.back; }, set back(v) { R.back = v; }
+  };
+}
 let World = null;
 const HT = () => (World && World.hudT) || 0;          // 역경직 중에도 흐르는 시간 (입력 타이밍 측정용)
 function emit(type, d) { if (World && World.onEvent) World.onEvent(type, d); }
@@ -5063,14 +5098,14 @@ class Fighter {
     const sc = this.def.scarf;
     if (sc) {
       const anc = this.def.id === 'ORIN'
-        ? this.toWorld(vadd(vadd(J.head, J.hu, 3.4), J.hn, -0.6))
-        : this.toWorld(vadd(vadd(J.head, J.hu, 1.1), J.hn, -3.0));
+        ? this.toWorld(headXf(J, vadd(vadd(J.head, J.hu, 3.4), J.hn, -0.6)))
+        : this.toWorld(headXf(J, vadd(vadd(J.head, J.hu, 1.1), J.hn, -3.0)));
       if (!this.scarf) this.scarf = Array.from({ length: sc.n }, (_, i) => ({ x: anc.x - this.facing * i * sc.len, y: anc.y, px: anc.x - this.facing * i * sc.len, py: anc.y }));
       chainStep(this.scarf, anc, sc.len, sc.grav, -this.vx * 0.05 - this.facing * 0.02, sc.damp);
     }
     const R = this.spr;
     R.begin(F, this.def.mats);
-    this.def.draw(R, this, J);
+    this.def.draw(HEAD_K !== 1 ? headScaler(R, J, this.def.headGroups || [9]) : R, this, J);
     R.finish();
     const W = b => ({ x: F > 0 ? bx + b.x : bx - b.x - b.w, y: by + b.y, w: b.w, h: b.h });
     this.hurt = R.hurt.map(h => W({ x: h[0] - 0.5, y: h[1] - 0.5, w: h[2] - h[0] + 1, h: h[3] - h[1] + 1 }));
