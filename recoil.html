@@ -3863,9 +3863,10 @@ function drawHumanBase(R0, f, J, o) {
   R.cap(J.anB, vadd(J.anB, o.foot ? o.foot(f) : V(1.9, 0.25)), 0.76, 0.6, o.shoe, G.lB, true);
   R.back = 0;
   // 몸통: 어깨 → 잘록한 허리 → 골반
+  // 몸통: 어깨·허리·골반 폭이 거의 같은 단단한 직사각형 몸 (잘록한 허리 없음)
   const waist = vadd(hip, u, 3.2);
-  R.poly([vadd(hip, n, -1.9), vadd(vadd(waist, n, -1.55), u, 0), vadd(vadd(neck, n, -2.2), u, -1.2), vadd(vadd(neck, n, -1.3), u, 0.3),
-          vadd(vadd(neck, n, 1.1), u, 0.35), vadd(vadd(neck, n, 2.1), u, -1.3), vadd(waist, n, 1.5), vadd(vadd(hip, n, 1.8), u, 0.2)], o.top, G.body, true);
+  R.poly([vadd(hip, n, -2.1), vadd(vadd(waist, n, -2.1), u, 0), vadd(vadd(neck, n, -2.3), u, -1.0), vadd(vadd(neck, n, -1.5), u, 0.4),
+          vadd(vadd(neck, n, 1.3), u, 0.45), vadd(vadd(neck, n, 2.2), u, -1.1), vadd(waist, n, 2.0), vadd(vadd(hip, n, 2.0), u, 0.2)], o.top, G.body, true);
   if (o.belted) o.belted(R0, J, G.belt);
   if (o.belt) R.poly([vadd(vadd(hip, u, 0.4), n, -1.95), vadd(vadd(hip, u, 0.4), n, 1.85), vadd(vadd(hip, u, 1.3), n, 1.75), vadd(vadd(hip, u, 1.3), n, -1.85)], o.belt, G.belt, false);
   // 앞다리
@@ -4548,7 +4549,8 @@ const ROLES = {
   SUPPORT: { ko: '서포터', col: '#ff9ad0', out: 0.88, in: 1.00, desc: '자신과 팀원을 회복·강화, 대신 약함' },
   UTILITY: { ko: '유틸',   col: '#c8f07a', out: 1.00, in: 1.00, desc: '다인전 특화 · 다루기 굉장히 어려움' }
 };
-const HEAD_K = 1.3, HEAD_UP = 2.0;   // 공통 그림체: 머리를 1.3배 크고 둥글게 (그림만, 판정은 그대로)
+const HEAD_K = 1.0, HEAD_UP = 2.0;   // 머리 크기는 원래대로 (1.0)
+const BODY_K = 1.14;                 // 공통 그림체: 팔다리를 조금 굵고 단단하게 (그림만, 판정은 그대로)
 const ROLE_ORDER = ['DEALER', 'TANK', 'SUPPORT', 'UTILITY'];
 CHARS.RAZE.headGroups = [7, 8, 13]; CHARS.ORIN.headGroups = [9];
 
@@ -4578,6 +4580,22 @@ const skillId = (f, slot) => (f.onGround ? '' : 'a') + SKILL_MOVE[slot];   // �
 function headXf(J, p) {
   const c = J.head, o = vadd(c, J.hu, HEAD_UP * (HEAD_K - 1) / 0.3);
   return V(o.x + (p.x - c.x) * HEAD_K, o.y + (p.y - c.y) * HEAD_K);
+}
+// 공통 그림체 래스터: 팔다리(맞는 판정이 있는 캡슐)는 굵게, 판정 크기는 원래대로 등록
+function styleRaster(R, J, groups) {
+  const base = HEAD_K !== 1 ? headScaler(R, J, groups) : R;
+  if (BODY_K === 1) return base;
+  return {
+    cap(a, b, r1, r2, m, g, h) {
+      if (!h || groups.includes(g)) return base.cap(a, b, r1, r2, m, g, h);
+      R.addHurt(Math.min(a.x - r1, b.x - r2), Math.min(a.y - r1, b.y - r2), Math.max(a.x + r1, b.x + r2), Math.max(a.y + r1, b.y + r2));
+      base.cap(a, b, r1 * BODY_K, r2 * BODY_K, m, g, false);
+    },
+    ell: (c, rx, ry, rot, m, g, h) => base.ell(c, rx, ry, rot, m, g, h),
+    poly: (p, m, g, h) => base.poly(p, m, g, h), dot: (p, c) => base.dot(p, c), dline: (a, b, c) => base.dline(a, b, c),
+    addHurt: (...a) => R.addHurt(...a),
+    get back() { return R.back; }, set back(v) { R.back = v; }
+  };
 }
 function headScaler(R, J, groups) {
   // 머리는 크게 '그리기만' 하고, 맞는 판정은 원래 크기 그대로 둠 (숙이기 회피 등 게임 판정이 바뀌지 않게)
@@ -5105,7 +5123,7 @@ class Fighter {
     }
     const R = this.spr;
     R.begin(F, this.def.mats);
-    this.def.draw(HEAD_K !== 1 ? headScaler(R, J, this.def.headGroups || [9]) : R, this, J);
+    this.def.draw(styleRaster(R, J, this.def.headGroups || [9]), this, J);
     R.finish();
     const W = b => ({ x: F > 0 ? bx + b.x : bx - b.x - b.w, y: by + b.y, w: b.w, h: b.h });
     this.hurt = R.hurt.map(h => W({ x: h[0] - 0.5, y: h[1] - 0.5, w: h[2] - h[0] + 1, h: h[3] - h[1] + 1 }));
