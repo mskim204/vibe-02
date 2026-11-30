@@ -274,7 +274,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
    - 점프 정점 +1.2m → 눈높이 약 2.8m 에서 미로 전체를 내려다봄
    ========================================================= */
 const STEP = 1/60;
-const WALL_H = 1.45, WALL_T = 0.8, PIECE_L = 2.2;
+const WALL_H = 1.45, WALL_T = 0.8, PIECE_L = 3.2;
 const HIP_STAND = 0.85, HIP_CROUCH = 0.36, TORSO_L = 0.74, CROUCH_TILT = 0.45;
 const F_RADIUS = 0.35;
 const GRAV = 22, JUMP_H = 1.2, JUMP_V = Math.sqrt(2*GRAV*JUMP_H);
@@ -282,7 +282,7 @@ const LAND_CD = 0.45;
 const MATCH_TIME = 120, GOLDEN_TIME = 15;
 const BALL_MIN = 0.12, PACK_TIME = 2.2, CHARGE_TIME = 1.1;
 const WALL_REGEN_DELAY = 17, WALL_REGEN_DUR = 2.6;
-const MAZE_N = 13, CELL = 4, HALF = MAZE_N*CELL/2, BOUND = 30.0;
+const MAZE_N = 19, CELL = 3, HALF = MAZE_N*CELL/2, BOUND = 30.0;
 const SPAWN = -HALF+CELL/2; // 모서리 셀 중심
 
 const clamp = (v,a,b)=>v<a?a:v>b?b:v;
@@ -1156,6 +1156,7 @@ class SnowWall {
   get center(){ return new THREE.Vector3(this.x, this.h*0.5, this.z); }
   damage(amount, time, hitPos){
     if(this.state==='destroyed') return;
+    if(this.fixed){ burst(new THREE.Vector3(hitPos.x,Math.min(hitPos.y,this.h),hitPos.z), 20, 2.5, 0.08, 1.2); Sound.play('wallhit', hitPos, 0.7); return; }
     this.hp -= amount; this.lastHit=time;
     const top=new THREE.Vector3(hitPos.x, this.h, hitPos.z);
     if(this.hp<=0){
@@ -1242,11 +1243,11 @@ class Arena {
     scene.remove(this.group); this.group=new THREE.Group(); scene.add(this.group);
     this.walls=[]; this.edges=new Map(); this.obstacles=[]; this.targets=[]; this.isMaze=false;
   }
-  addEdgeWall(key, cx, cz, axis){
+  addEdgeWall(key, cx, cz, axis, fixed=false){
     const pieces=[];
-    for(const o of [-CELL/4,CELL/4]){
+    for(const o of [0]){
       const x=axis==='x'?cx+o:cx, z=axis==='z'?cz+o:cz;
-      const w=new SnowWall(x,z,axis,this.group); this.walls.push(w); pieces.push(w);
+      const w=new SnowWall(x,z,axis,this.group); w.fixed=fixed; this.walls.push(w); pieces.push(w);
     }
     this.edges.set(key, pieces);
   }
@@ -1265,7 +1266,7 @@ class Arena {
       const n=nb[(rnd()*nb.length)|0]; wallOn.set(ek(c,n),false); vis[n]=true; st.push(n);
     }
     // 루프·광장 생성을 위해 일부 벽 제거
-    for(const [k,v] of wallOn){ if(v && rnd()<0.2) wallOn.set(k,false); }
+    for(const [k,v] of wallOn){ if(v && rnd()<0.08) wallOn.set(k,false); }
     // 스폰 근처 개방
     const open=(a,b)=>wallOn.set(ek(a,b),false);
     open(0,1); open(0,N); open(N*N-1,N*N-2); open(N*N-1,N*N-1-N);
@@ -1279,18 +1280,15 @@ class Arena {
       }
     }
     this.cellKey=ek;
-    // 셀 모서리에 눈사람 몇 개
-    for(let n=0;n<5;n++){
-      const i=1+((rnd()*(N-2))|0), j=1+((rnd()*(N-2))|0);
-      const x=-HALF+i*CELL+CELL/2+(rnd()<0.5?-1.25:1.25), z=-HALF+j*CELL+CELL/2+(rnd()<0.5?-1.25:1.25);
-      const s=makeSnowman(); s.position.set(x,0,z); s.rotation.y=rnd()*6.28; this.group.add(s);
-      this.obstacles.push({x,z,r:0.6,h:2.3, spheres:[[0.55,0.62],[1.38,0.44],[1.98,0.3]]});
-    }
+    // 미로 외곽 테두리 (부서지지 않는 눈벽)
+    for(let i=0;i<N;i++){ const c=-HALF+i*CELL+CELL/2;
+      this.addEdgeWall('bN'+i,c,-HALF,'x',true); this.addEdgeWall('bS'+i,c,HALF,'x',true);
+      this.addEdgeWall('bW'+i,-HALF,c,'z',true); this.addEdgeWall('bE'+i,HALF,c,'z',true); }
   }
   buildTutorial(){
     this.clear();
     // 엄폐용 눈벽 한 줄
-    for(const x of [-4.4,-2.2,0,2.2,4.4]) this.walls.push(new SnowWall(x, 3, 'x', this.group));
+    for(const x of [-3.2,0,3.2]) this.walls.push(new SnowWall(x, 3, 'x', this.group));
     // 내려다볼 작은 미로
     const L=[[-9,-4,'z'],[-6,-7,'x'],[-3,-4,'z'],[3,-4,'z'],[6,-7,'x'],[9,-4,'z'],[-6,-11,'x'],[0,-9,'x'],[6,-11,'x'],[-3,-13,'z'],[3,-13,'z'],[0,-16,'x'],[-9,-13,'z'],[9,-13,'z']];
     for(const [x,z,a] of L) this.walls.push(new SnowWall(x,z,a,this.group));
@@ -1535,8 +1533,8 @@ class Fighter {
   }
   physics(dt){
     const inp=this.input;
-    const wantC = inp.crouch?1:0; this.crouch += (wantC-this.crouch)*Math.min(1,dt*11);
-    let sp=5.0*lerp(1,0.48,this.crouch);
+    const wantC = inp.crouch?1:0; this.crouch += (wantC-this.crouch)*Math.min(1,dt*5.5);
+    let sp=3.6*lerp(1,0.55,this.crouch);
     if(this.packing) sp*=0.55; else if(this.charging) sp*=lerp(0.85,0.62,this.power);
     const w=inp.wish; const wl=Math.min(1,w.length());
     const tx = wl>0.001? w.x/w.length()*wl*sp : 0, tz = wl>0.001? w.y/w.length()*wl*sp : 0;
@@ -1719,7 +1717,7 @@ class BotBrain {
       if(w.h<1.3) continue; const dd=Math.hypot(w.x-me.pos.x,w.z-me.pos.z); if(dd>13) continue;
       for(const along of [-0.6,0,0.6]) for(const side of [-1,1]){
         const px = w.axis==='x'? w.x+along : w.x+side*0.85, pz = w.axis==='x'? w.z+side*0.85 : w.z+along;
-        if(Math.abs(px)>BOUND-0.6||Math.abs(pz)>BOUND-0.6) continue;
+        if(Math.abs(px)>HALF-0.4||Math.abs(pz)>HALF-0.4) continue;
         const pt=new THREE.Vector3(px,1.0,pz);
         if(!arena.segmentBlocked(eye,pt)) continue;
         const dt2=Math.hypot(px-threatPos.x,pz-threatPos.z); if(dt2<4) continue;
