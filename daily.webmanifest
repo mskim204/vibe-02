@@ -1,0 +1,17 @@
+{
+  "name": "하루 · 일정과 생활 도구",
+  "short_name": "하루",
+  "description": "하루 일정·메모·타이머·카운터·계산기. 모든 데이터는 내 기기에만 저장됩니다.",
+  "id": "daily.html",
+  "start_url": "daily.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f4",
+  "theme_color": "#151515",
+  "lang": "ko",
+  "icons": [
+    { "src": "daily-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "daily-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "daily-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
