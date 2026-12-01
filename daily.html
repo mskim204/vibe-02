@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="하루 일정·메모·타이머·카운터·계산기를 한 곳에서. 모든 데이터는 내 기기에만 저장됩니다.">
 <meta name="theme-color" content="#f5f5f4">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<link rel="manifest" href="daily.webmanifest">
+<link rel="apple-touch-icon" href="daily-icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -22,6 +26,7 @@ if(s.pinOn&&s.pinHash)h.classList.add('locked');}catch(e){}})();
 </script>
 <style>
 :root{
+  color-scheme:light;
   --bg:#f5f5f4;--sf:#ffffff;--sf2:#efefed;--sf3:#e6e6e3;--ln:#e3e3e0;--ln2:#cfcfcb;
   --tx:#151515;--sub:#5f5f5c;--mut:#9a9a96;--ac:#151515;--acx:#ffffff;
   --ov:rgba(20,20,20,.38);--sh:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.06);
@@ -29,6 +34,7 @@ if(s.pinOn&&s.pinHash)h.classList.add('locked');}catch(e){}})();
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"D2Coding","Liberation Mono",monospace;
 }
 html.dark{
+  color-scheme:dark;
   --bg:#0e0e0e;--sf:#181818;--sf2:#202020;--sf3:#2a2a2a;--ln:#272727;--ln2:#3a3a3a;
   --tx:#ededeb;--sub:#a6a6a2;--mut:#6e6e6b;--ac:#ededeb;--acx:#121212;
   --ov:rgba(0,0,0,.62);--sh:none;--desk:#060606;
@@ -144,7 +150,7 @@ html.dark .sw.on::after{background:#121212}
 .cb-hit{padding:9px;margin:-9px;display:flex}
 
 /* long press button */
-.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hold::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:currentColor;opacity:.16;transition:width .15s}
 .hold.holding::after{width:100%;transition:width 1s linear}
 
@@ -226,7 +232,7 @@ html.dark .sw.on::after{background:#121212}
 .ck a{text-decoration:underline}
 
 /* ---------- Modal / sheet ---------- */
-.ov{position:fixed;inset:0;z-index:100;background:var(--ov);opacity:0;transition:opacity var(--dur);display:flex;justify-content:center}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;background:var(--ov);opacity:0;transition:opacity var(--dur);display:flex;justify-content:center}
 .ov.show{opacity:1}
 .ov.center{align-items:center;padding:20px 14px}
 .ov.sheet{align-items:flex-end}
@@ -256,12 +262,12 @@ html.dark .sw.on::after{background:#121212}
 .chips.scroll.toolchips{margin-bottom:14px}
 .toolchips .chip{height:38px;padding:0 14px}
 .toolchips .chip .ic{width:1.05rem;height:1.05rem}
-.ring{position:relative;width:min(240px,64vw);aspect-ratio:1;margin:8px auto 4px}
+.ring{position:relative;width:min(240px,64vw);height:min(240px,64vw);margin:8px auto 4px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:5}
 .ring .bg{stroke:var(--sf3)}
 .ring .fg{stroke:var(--ac);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
-.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-c{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .big{font-family:var(--mono);font-size:3rem;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .ctrl{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
 .ctrl .btn{height:56px;font-size:1rem;border-radius:16px}
@@ -284,7 +290,7 @@ canvas{display:block}
 .lad-res{display:grid;gap:4px}
 .lad-res div{height:34px;border-radius:9px;background:var(--sf2);font-size:.76rem;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px}
 .lad-res div.hid{color:var(--mut);font-weight:500}
-.wheel-wrap{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:18px auto 6px}
+.wheel-wrap{position:relative;width:min(300px,78vw);height:min(300px,78vw);margin:18px auto 6px}
 .wheel-wrap canvas{width:100%;height:100%;border-radius:50%;transition:transform 4.2s cubic-bezier(.12,.72,.1,1)}
 .wheel-ptr{position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid var(--tx);z-index:2}
 .wheel-hub{position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;background:var(--tx);transform:translate(-50%,-50%);border:3px solid var(--sf)}
@@ -324,7 +330,7 @@ canvas{display:block}
 .dres{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;margin-top:10px}
 .lightsel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lightsel button{height:150px;border-radius:18px;border:1px solid var(--ln2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700}
-.light-ov{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(40px + env(safe-area-inset-bottom));transition:opacity var(--dur);opacity:0}
+.light-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(40px + env(safe-area-inset-bottom));transition:opacity var(--dur);opacity:0}
 .light-ov.show{opacity:1}
 .light-ov .lc{display:flex;gap:10px;opacity:0;transition:opacity .2s;pointer-events:none}
 .light-ov.ctl .lc{opacity:1;pointer-events:auto}
@@ -350,7 +356,7 @@ canvas{display:block}
 .set-r.tg>div{flex:1;min-width:0}
 
 /* pin */
-.lock{position:fixed;inset:0;z-index:500;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.lock{position:fixed;top:0;right:0;bottom:0;left:0;z-index:500;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
 html.locked .lock{display:flex}
 html.locked .app,html.locked .tabbar,html.locked .floats,html.locked .ov,html.locked .toast,html.locked .light-ov{visibility:hidden}
 .pinbox{width:100%;max-width:300px;text-align:center}
@@ -362,7 +368,7 @@ html.locked .app,html.locked .tabbar,html.locked .floats,html.locked .ov,html.lo
 .dots.err{animation:err .35s}
 @keyframes err{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.pad button{height:64px;border-radius:50%;font-size:1.5rem;font-weight:500;font-family:var(--mono);aspect-ratio:1;width:64px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.pad button{height:64px;border-radius:50%;font-size:1.5rem;font-weight:500;font-family:var(--mono);width:64px;margin:0 auto;display:flex;align-items:center;justify-content:center}
 .pad button:active{background:var(--sf2)}
 .pad button.fn{font-size:.82rem;font-family:inherit;color:var(--sub)}
 .qrbox{background:#fff;border-radius:16px;padding:14px;width:min(260px,70vw);margin:4px auto 0;border:1px solid var(--ln)}
@@ -383,7 +389,7 @@ html.locked .app,html.locked .tabbar,html.locked .floats,html.locked .ov,html.lo
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="lock" id="lock" aria-modal="true" role="dialog"></div>
-<input type="file" id="fileIn" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">
+<input type="file" id="fileIn" class="sr" tabindex="-1" aria-hidden="true">
 <script>
 (function(){
 'use strict';
@@ -1700,15 +1706,34 @@ function settingsBody(){
     ${s.pinOn?`${tgRow('autoLock','다른 앱으로 전환 시 자동 잠금','')}
     <div class="set-r row"><button class="btn line grow" data-act="pinChange">${icon('edit','sm')}PIN 변경</button><button class="btn line grow" data-act="lockNow">${icon('lock','sm')}지금 잠그기</button></div>`:''}
   </div>
+  <div class="set-gh">앱으로 설치</div>
+  <div class="set-g"><div class="set-r">${installHTML()}</div></div>
   <div class="set-gh">데이터</div>
   <div class="set-g">
     <div class="set-r"><div class="lbl">백업 및 복원</div><div class="desc">마지막 백업: ${s.lastBackup?fmtStamp(s.lastBackup):'없음'} · 14일이 지나면 홈에 알림이 표시됩니다</div>
-      <div class="row" style="margin-top:10px"><button class="btn grow" data-act="backup">${icon('download','sm')}데이터 백업</button><button class="btn grow" data-act="restore">${icon('upload','sm')}데이터 복원</button></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn grow" data-act="backup">${icon('download','sm')}데이터 백업</button><button class="btn grow" data-act="restore">${icon('upload','sm')}데이터 복원</button></div>
+      ${canShareFile()?`<button class="btn line block" style="margin-top:8px" data-act="backupShare">${icon('share','sm')}백업 파일 공유로 보내기 (다운로드가 안 될 때)</button>`:''}</div>
     <div class="set-r"><button class="btn line block danger hold" data-hold="wipe">${icon('trash','sm')}1초간 길게 눌러 전체 데이터 초기화</button></div>
   </div>
   <div class="note">${icon('lock','sm')}<b style="margin-left:2px">개인정보 보호</b><br>일정·메모·설정은 서버로 전송되지 않고 이 기기 브라우저(LocalStorage)에만 저장됩니다. 링크를 공유받은 사람은 자기 기기에서 빈 상태로 시작합니다.<br>
   ${swState}${storageOK?'':' · 저장소를 사용할 수 없어 데이터가 유지되지 않습니다'}</div>`;
 }
+const UA=navigator.userAgent||'';
+const IS_SAMSUNG=/SamsungBrowser/i.test(UA);
+const IS_IOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;refreshLayers()});
+window.addEventListener('appinstalled',()=>{installEvt=null;toast('앱을 설치했습니다');refreshLayers()});
+function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}}
+function installHTML(){
+  if(isStandalone())return `<div class="lbl">앱으로 실행 중입니다</div><div class="desc">홈 화면 아이콘으로 실행되어 주소창 없이 사용하고 있습니다.</div>`;
+  const guide=IS_SAMSUNG?'삼성 인터넷: 주소창의 설치 아이콘을 누르거나, 하단 메뉴 → [현재 페이지 추가] → [홈 화면]을 선택하세요.'
+    :IS_IOS?'Safari: 공유 버튼 → [홈 화면에 추가]를 선택하세요.'
+    :'브라우저 메뉴에서 [홈 화면에 추가] 또는 [앱 설치]를 선택하세요.';
+  return `<div class="lbl">홈 화면에 추가</div><div class="desc">${guide}</div>
+    ${installEvt?`<button class="btn pri block" style="margin-top:10px" data-act="install">${icon('download','sm')}지금 앱 설치</button>`:''}`;
+}
+A.install=()=>{if(!installEvt)return;const e=installEvt;installEvt=null;try{e.prompt();(e.userChoice||Promise.resolve()).then(()=>refreshLayers())}catch(err){toast('설치를 시작할 수 없습니다. 메뉴에서 직접 추가해 주세요')}};
 function openSettings(){modal('설정',settingsBody,{id:'settings'})}
 A.openSettings=()=>openSettings();
 A.setV=t=>{
@@ -1791,12 +1816,20 @@ document.addEventListener('keydown',e=>{
 /* =========================================================
    백업 · 복원 · 초기화
    ========================================================= */
+function backupJSON(){const data=clone(D);delete data.settings.pinHash;delete data.settings.pinOn;
+  return JSON.stringify({app:'dailykit',version:1,exportedAt:new Date().toISOString(),data},null,1)}
+function backupName(){return `haru-backup-${ymd(new Date())}.json`}
+function canShareFile(){try{return !!(navigator.canShare&&window.File&&navigator.canShare({files:[new File(['{}'],'t.json',{type:'application/json'})]}))}catch(e){return false}}
+A.backupShare=()=>{
+  try{const f=new File([backupJSON()],backupName(),{type:'application/json'});
+    navigator.share({files:[f],title:'하루 백업'}).then(()=>{S().lastBackup=Date.now();save();bannerHidden=false;refresh();toast('백업 파일을 보냈습니다')}).catch(e=>{if(e&&e.name!=='AbortError')toast('공유할 수 없습니다. [데이터 백업]을 이용해 주세요')});
+  }catch(e){toast('공유할 수 없습니다')}
+};
 A.backup=()=>{
   try{
-    const data=clone(D);delete data.settings.pinHash;delete data.settings.pinOn;
-    const json=JSON.stringify({app:'dailykit',version:1,exportedAt:new Date().toISOString(),data},null,1);
+    const json=backupJSON();
     const blob=new Blob([json],{type:'application/json'});const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download=`haru-backup-${ymd(new Date())}.json`;document.body.appendChild(a);a.click();
+    const a=document.createElement('a');a.href=url;a.download=backupName();document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500);
     S().lastBackup=Date.now();save();bannerHidden=false;refresh();toast('백업 파일을 저장했습니다');
   }catch(e){toast('백업 파일을 만들 수 없습니다')}
@@ -1925,7 +1958,8 @@ function makeIcon(sz){
   return c.toDataURL('image/png');
 }
 function setupPWA(){
-  try{
+  const inlinePWA=()=>{try{
+    $$('link[rel=manifest],link[rel=apple-touch-icon]').forEach(x=>x.parentNode.removeChild(x));
     const i180=makeIcon(180),i192=makeIcon(192),i512=makeIcon(512);
     const l=document.createElement('link');l.rel='apple-touch-icon';l.href=i180;document.head.appendChild(l);
     const base=location.href.split('#')[0].split('?')[0];
@@ -1934,7 +1968,10 @@ function setupPWA(){
       icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
     const ml=document.createElement('link');ml.rel='manifest';
     ml.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(ml);
-  }catch(e){}
+  }catch(e){}};
+  // 같은 폴더의 daily.webmanifest가 있으면 그대로 사용(삼성 인터넷·크롬 설치 지원), 없으면 인라인 매니페스트로 대체
+  if(/^https?:$/.test(location.protocol)&&window.fetch)fetch('daily.webmanifest',{cache:'no-store'}).then(r=>{if(!r.ok)inlinePWA()}).catch(inlinePWA);
+  else inlinePWA();
   if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
   const page=location.pathname.split('/').pop()||'daily.html';
   const code=`const C='haru-v1',P=${JSON.stringify(page)};
