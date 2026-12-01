@@ -2402,7 +2402,7 @@ const Game = {
       camera.lookAt(Math.cos(a+1.6)*4, 0, Math.sin(a+1.6)*4);
       Sound.listener.pos.copy(camera.position); Sound.listener.yaw=Math.atan2(camera.position.x,camera.position.z);
     } else {
-      const e=pl.eyePos(); camera.position.set(e.x,e.y-pl.landDip,e.z);
+      const e=safeEye(pl); camera.position.set(e.x,e.y-pl.landDip,e.z);
       camera.rotation.set(this.aim.pitch,this.aim.yaw,0);
       if(this.shake>0){ const s=this.shake*this.shake; camera.position.x+=(Math.random()-0.5)*0.12*s; camera.position.y+=(Math.random()-0.5)*0.12*s; camera.rotation.z=(Math.random()-0.5)*0.06*s; camera.rotation.x+=(Math.random()-0.5)*0.04*s; }
       Sound.listener.pos.copy(pl.pos); Sound.listener.yaw=this.aim.yaw;
@@ -2444,6 +2444,22 @@ const Game = {
     const cj=$('chipJump'); const ready=pl.onGround&&pl.landCD<=0; cj.classList.toggle('on',ready); cj.textContent= !pl.onGround?'공중':(ready?'점프 가능':'착지 반동 '+pl.landCD.toFixed(1)+'s');
   }
 };
+// 1인칭 카메라 위치: 숙이면 상체가 앞으로 기울어 눈 위치가 몸 밖으로 나가므로
+// (1) 몸 중심에서 너무 앞으로 나가지 않게 제한하고 (2) 눈벽 안에 들어가면 밖으로 밀어냄
+function safeEye(pl){
+  const e=pl.eyePos();
+  const fx=e.x-pl.pos.x, fz=e.z-pl.pos.z, fl=Math.hypot(fx,fz), maxF=0.1;
+  if(fl>maxF){ e.x=pl.pos.x+fx/fl*maxF; e.z=pl.pos.z+fz/fl*maxF; }
+  const m=0.24;
+  for(const w of arena.walls){
+    if(w.h<0.05 || w.h<e.y-0.3) continue;
+    if(e.x>w.minX-m && e.x<w.maxX+m && e.z>w.minZ-m && e.z<w.maxZ+m){
+      const l=e.x-(w.minX-m), r=(w.maxX+m)-e.x, t=e.z-(w.minZ-m), b=(w.maxZ+m)-e.z; const k=Math.min(l,r,t,b);
+      if(k===l) e.x=w.minX-m; else if(k===r) e.x=w.maxX+m; else if(k===t) e.z=w.minZ-m; else e.z=w.maxZ+m;
+    }
+  }
+  return e;
+}
 function renderSlots(){
   const el=$('slots'); el.innerHTML='';
   const pl=Game.player; const slots=pl?pl.inv.slots:[null,null,null];
