@@ -201,6 +201,14 @@ html.dark .sw.on::after{background:#121212}
 .subs{display:flex;flex-direction:column;margin:2px 0 6px}
 .sub{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:.88rem;min-height:40px}
 .sub .grow{word-break:break-word}
+.sub-t{cursor:pointer;min-width:0;padding:4px 0}
+.sub-t .st{display:flex;align-items:center;gap:6px}
+.sub-t .st b{font-weight:500}
+.sub-ic{display:inline-flex;gap:3px;color:var(--mut);flex:none}
+.sub-ic .ic{width:.95em;height:.95em}
+.sub-d{font-size:.74rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none!important}
+.sub-go{color:var(--mut);flex:none}
+.erow .ib.has{color:var(--tx);background:var(--sf2)}
 .sub.done .grow{text-decoration:line-through;color:var(--mut)}
 .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 .acts .btn{height:34px;padding:0 10px;font-size:.76rem;border-radius:9px}
@@ -500,7 +508,7 @@ function normalize(d){
     s.id=s.id||uid();s.title=String(s.title||'');s.desc=String(s.desc||'');
     if(!['daily','weekly','period'].includes(s.type))s.type='daily';
     if(!Array.isArray(s.days))s.days=[];if(!Array.isArray(s.subs))s.subs=[];
-    s.subs.forEach(x=>{x.id=x.id||uid();x.title=String(x.title||'')});
+    s.subs.forEach(x=>{x.id=x.id||uid();x.title=String(x.title||'');x.desc=String(x.desc||'');x.links=Object.assign({memo:'',counter:'',timer:0},x.links||{})});
     s.links=Object.assign({memo:'',counter:'',timer:0},s.links||{});
   });
   o.memos.forEach(m=>{m.id=m.id||uid();m.title=String(m.title||'');m.body=String(m.body||'');if(!Array.isArray(m.items))m.items=[];m.updated=m.updated||Date.now()});
@@ -825,6 +833,79 @@ function ddayBadge(s){
   return `<span class="badge">D-${n}</span>`;
 }
 
+/* 앱 내 기능 연결 (상위·하위 일정 공용) */
+function linkInfo(L){L=L||{};return {memo:L.memo?D.memos.find(m=>m.id===L.memo):null,ctr:L.counter?D.counters.find(c=>c.id===L.counter):null,timer:+L.timer||0}}
+function linksHTML(L,label){
+  const i=linkInfo(L);if(!i.memo&&!i.ctr&&!i.timer)return '';
+  return `<div class="fl" style="margin-top:18px">${label||'연결된 기능'}</div><div class="links">
+    ${i.memo?`<button class="btn line" data-act="lnMemo" data-id="${i.memo.id}">${icon('memo')}<span class="ell">메모 · ${esc(i.memo.title||'제목 없음')}</span></button>`:''}
+    ${i.timer?`<button class="btn line" data-act="lnTimer" data-min="${i.timer}">${icon('timer')}타이머 ${i.timer}분 바로 시작</button>`:''}
+    ${i.ctr?`<button class="btn line" data-act="lnCounter">${icon('count')}<span class="ell">카운터 · ${esc(i.ctr.name)} (${i.ctr.count})</span></button>`:''}</div>`;
+}
+function linkEditHTML(pre,L){
+  L=L||{};
+  const mo=D.memos.map(m=>`<option value="${m.id}" ${L.memo===m.id?'selected':''}>${esc((m.title||'제목 없음').slice(0,40))}</option>`).join('');
+  const co=D.counters.map(c=>`<option value="${c.id}" ${L.counter===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  return `<div class="row" style="margin-bottom:8px">${icon('memo')}<select class="in" id="${pre}LM" aria-label="연결할 메모"><option value="">메모 연결 안 함</option>${mo}</select></div>
+    <div class="row" style="margin-bottom:8px">${icon('count')}<select class="in" id="${pre}LC" aria-label="연결할 카운터"><option value="">카운터 연결 안 함</option>${co}</select></div>
+    <div class="row">${icon('timer')}<input class="in" id="${pre}LT" type="number" inputmode="numeric" min="0" max="999" placeholder="타이머 분 (0 = 연결 안 함)" value="${+L.timer||''}" style="flex:1"><span class="small subt">분</span></div>`;
+}
+function readLinks(pre){return {memo:$('#'+pre+'LM').value,counter:$('#'+pre+'LC').value,timer:clamp(parseInt($('#'+pre+'LT').value)||0,0,999)}}
+function subExtra(x){const L=x.links||{};return !!(x.desc||L.memo||L.counter||+L.timer)}
+function subIcons(x){const L=x.links||{};return (L.memo?icon('memo'):'')+(+L.timer?icon('timer'):'')+(L.counter?icon('count'):'')}
+function subRowHTML(s,y,act){
+  const d=act&&subDone(s,y);
+  return `<div class="sub ${d?'done':''}">
+    ${act?`<span class="cb-hit"><button class="cb round ${d?'on':''}" data-act="chkSub" data-id="${s.id}" data-sub="${y.id}" role="checkbox" aria-checked="${d}" aria-label="${esc(y.title)}">${icon('check')}</button></span>`:`<span class="cb round dis"></span>`}
+    <div class="grow sub-t" data-act="subDetail" data-id="${s.id}" data-sub="${y.id}">
+      <div class="st"><b class="grow">${esc(y.title)}</b>${subExtra(y)?`<span class="sub-ic">${subIcons(y)}</span>`:''}</div>
+      ${y.desc?`<div class="sub-d">${esc(y.desc.split('\n')[0])}</div>`:''}
+    </div>
+    <span class="sub-go" data-act="subDetail" data-id="${s.id}" data-sub="${y.id}">${icon('right','sm')}</span></div>`;
+}
+
+/* 하위 세부 일정 상세 보기 */
+A.subDetail=t=>openSubDetail(t.dataset.id,t.dataset.sub);
+function openSubDetail(sid,xid){
+  modal('세부 일정',()=>{
+    const s=findS(sid);const x=s&&s.subs.find(y=>y.id===xid);
+    if(!x)return `<div class="empty">삭제된 세부 일정입니다</div>`;
+    const act=!s.paused&&activeToday(s);const d=act&&subDone(s,x);
+    return `<div class="tiny muted ell">${esc(s.title)}</div>
+      <div style="font-size:1.2rem;font-weight:800;word-break:break-word;letter-spacing:-.02em;margin-top:2px">${esc(x.title)}</div>
+      <div class="row wrap" style="margin-top:8px"><span class="badge">하위 세부 일정</span>${d?'<span class="badge solid">완료</span>':''}</div>
+      ${x.desc?`<div class="memo-body" style="margin-top:14px;min-height:0;font-size:.95rem">${linkify(x.desc)}</div>`:''}
+      ${act?`<button class="btn ${d?'line':'pri'} block" style="margin-top:14px" data-act="chkSub" data-id="${s.id}" data-sub="${x.id}">${icon('check')}${d?'완료 취소':'완료로 표시'}</button>`:
+        `<div class="note">${s.paused?'일시정지 중인 일정입니다.':isEnded(s)?'종료된 일정입니다.':'오늘은 해당하지 않는 일정입니다.'}</div>`}
+      ${linksHTML(x.links)}
+      ${subExtra(x)?'':`<div class="hint" style="margin-top:14px">[편집]에서 상세 내용과 메모·타이머·카운터 연결을 추가할 수 있습니다.</div>`}`;
+  },{id:'subDetail',foot:`<button class="btn pri" data-act="subEdit" data-id="${sid}" data-sub="${xid}">${icon('edit')}편집</button>`});
+}
+A.subEdit=t=>{
+  const s=findS(t.dataset.id);const x=s&&s.subs.find(y=>y.id===t.dataset.sub);if(!x)return;
+  openSubEditor(x,r=>{Object.assign(x,r);save();refresh();toast('저장했습니다')});
+};
+
+/* 하위 세부 일정 편집 (상세 내용 · 앱 내 기능 연결) */
+let SUBED=null;
+function openSubEditor(x,onSave){
+  SUBED={onSave};
+  modal('세부 일정 편집',`
+    <label class="fl" for="ssT">세부 일정 이름</label>
+    <input class="in" id="ssT" maxlength="100" value="${esc(x.title)}" autocomplete="off">
+    <label class="fl" for="ssD">상세 내용</label>
+    <textarea class="in" id="ssD" rows="3" placeholder="메모, 준비물, 링크 등 (선택)" style="min-height:96px">${esc(x.desc||'')}</textarea>
+    <label class="fl">앱 내 기능 연결</label>
+    ${linkEditHTML('ss',x.links)}`,
+    {id:'subEditor',onClose:()=>{SUBED=null},foot:`<button class="btn" data-act="close">취소</button><button class="btn pri" data-act="ssSave">저장</button>`});
+}
+A.ssSave=()=>{
+  if(!SUBED)return;const title=$('#ssT').value.trim();
+  if(!title){toast('세부 일정 이름을 입력해 주세요');$('#ssT').focus();return}
+  const r={title,desc:$('#ssD').value,links:readLinks('ss')};const cb=SUBED.onSave;SUBED=null;
+  closeLayer(()=>cb(r));
+};
+
 /* 체크 토글 (상·하위 연동) */
 A.chk=t=>{
   const s=findS(t.dataset.id);if(!s)return;
@@ -885,9 +966,7 @@ function schedRow(s,opt={}){
     x=`<div class="item-x">
       ${s.title.length>16?`<div class="item-full">${esc(s.title)}</div>`:''}
       ${s.desc?`<div class="item-desc">${esc(s.desc)}</div>`:''}
-      ${s.subs.length?`<div class="subs">${s.subs.map(y=>{const d=act&&subDone(s,y);return `<div class="sub ${d?'done':''}">
-        ${act?`<span class="cb-hit"><button class="cb round ${d?'on':''}" data-act="chkSub" data-id="${s.id}" data-sub="${y.id}" role="checkbox" aria-checked="${d}" aria-label="${esc(y.title)}">${icon('check')}</button></span>`:`<span class="cb round dis"></span>`}
-        <span class="grow">${esc(y.title)}</span></div>`}).join('')}</div>`:(s.desc?'':`<div class="small muted" style="margin-bottom:6px">하위 세부 일정이 없습니다</div>`)}
+      ${s.subs.length?`<div class="subs">${s.subs.map(y=>subRowHTML(s,y,act)).join('')}</div>`:(s.desc?'':`<div class="small muted" style="margin-bottom:6px">하위 세부 일정이 없습니다</div>`)}
       <div class="acts">
         <button class="btn" data-act="detailS" data-id="${s.id}">${icon('eye')}자세히</button>
         <button class="btn" data-act="editS" data-id="${s.id}">${icon('edit')}편집</button>
@@ -956,21 +1035,15 @@ function openDetail(id){
   modal('일정 상세',()=>{
     const s=findS(id);if(!s)return `<div class="empty">삭제된 일정입니다</div>`;
     const act=!s.paused&&activeToday(s);const done=act&&isDone(s);
-    const memo=s.links.memo&&D.memos.find(m=>m.id===s.links.memo);
-    const ctr=s.links.counter&&D.counters.find(c=>c.id===s.links.counter);
     const sd=s.subs.filter(x=>subDone(s,x)).length;
     return `<div style="font-size:1.25rem;font-weight:800;word-break:break-word;letter-spacing:-.02em">${s.star?`<span class="star on" style="display:inline-block;vertical-align:-2px;margin-right:4px">${icon('star','sm')}</span>`:''}${esc(s.title)}</div>
       <div class="row wrap" style="margin-top:8px"><span class="badge">${esc(typeLabel(s))}</span>${ddayBadge(s)}${s.paused?'<span class="badge">일시정지</span>':''}${done?'<span class="badge solid">완료</span>':''}</div>
       ${s.type==='period'?`<div class="small subt" style="margin-top:8px">${fmtD(s.start,1)} ~ ${fmtD(s.end,1)}</div>`:''}
       ${s.desc?`<div class="memo-body" style="margin-top:14px;min-height:0;font-size:.95rem">${linkify(s.desc)}</div>`:''}
-      ${s.subs.length?`<div class="fl" style="margin-top:18px">하위 세부 일정 · ${act?sd:0}/${s.subs.length}</div><div class="subs">${s.subs.map(y=>{const d=act&&subDone(s,y);return `<div class="sub ${d?'done':''}">
-        ${act?`<span class="cb-hit"><button class="cb round ${d?'on':''}" data-act="chkSub" data-id="${s.id}" data-sub="${y.id}" role="checkbox" aria-checked="${d}">${icon('check')}</button></span>`:`<span class="cb round dis"></span>`}<span class="grow">${esc(y.title)}</span></div>`}).join('')}</div>`:''}
+      ${s.subs.length?`<div class="fl" style="margin-top:18px">하위 세부 일정 · ${act?sd:0}/${s.subs.length}</div><div class="subs">${s.subs.map(y=>subRowHTML(s,y,act)).join('')}</div>`:''}
       ${act?`<button class="btn ${done?'line':'pri'} block" style="margin-top:14px" data-act="chk" data-id="${s.id}">${icon('check')}${done?'완료 취소':(s.subs.length?'모두 완료로 표시':'완료로 표시')}</button>`:
         `<div class="note">${s.paused?'일시정지 중인 일정입니다.':isEnded(s)?'종료된 일정입니다.':'오늘은 해당하지 않는 일정입니다.'}</div>`}
-      ${(memo||ctr||s.links.timer)?`<div class="fl" style="margin-top:18px">연결된 기능</div><div class="links">
-        ${memo?`<button class="btn line" data-act="lnMemo" data-id="${memo.id}">${icon('memo')}<span class="ell">메모 · ${esc(memo.title||'제목 없음')}</span></button>`:''}
-        ${s.links.timer?`<button class="btn line" data-act="lnTimer" data-min="${s.links.timer}">${icon('timer')}타이머 ${s.links.timer}분 바로 시작</button>`:''}
-        ${ctr?`<button class="btn line" data-act="lnCounter">${icon('count')}<span class="ell">카운터 · ${esc(ctr.name)} (${ctr.count})</span></button>`:''}</div>`:''}`;
+      ${linksHTML(s.links)}`;
   },{id:'detail',foot:`<button class="btn ic-only" data-act="delS" data-id="${id}" aria-label="삭제">${icon('trash')}</button>
     <button class="btn ic-only" data-act="dupDetail" data-id="${id}" aria-label="복제">${icon('dup')}</button>
     <button class="btn ic-only" data-act="pause" data-id="${id}" aria-label="일시정지 전환">${icon('pause')}</button>
@@ -978,8 +1051,8 @@ function openDetail(id){
 }
 A.dupDetail=t=>{A.dupS(t)};
 A.lnMemo=t=>{const id=t.dataset.id;const m=D.memos.find(x=>x.id===id);if(!m)return toast('메모를 찾을 수 없습니다');openMemoView(id)};
-A.lnTimer=t=>{const min=+t.dataset.min;closeLayer(()=>{S().lastTool='timer';const T=D.timer;T.dur=min*60000;T.state='run';T.endAt=Date.now()+T.dur;audio();save();go('tools');toast(`${min}분 타이머를 시작했습니다`)})};
-A.lnCounter=()=>{closeLayer(()=>{S().lastTool='counter';save();go('tools')})};
+A.lnTimer=t=>{const min=+t.dataset.min;closeAll(()=>{S().lastTool='timer';const T=D.timer;T.dur=min*60000;T.state='run';T.endAt=Date.now()+T.dur;audio();save();go('tools');toast(`${min}분 타이머를 시작했습니다`)})};
+A.lnCounter=()=>{closeAll(()=>{S().lastTool='counter';save();go('tools')})};
 
 /* =========================================================
    일정 편집기
@@ -992,8 +1065,6 @@ function openSchedEditor(id){
   const t=today();
   SE=clone(src||{title:'',desc:'',type:'daily',days:[1,2,3,4,5],start:t,end:addDays(t,6),star:false,subs:[],links:{memo:'',counter:'',timer:0}});
   SE._id=id;if(!SE.start)SE.start=t;if(!SE.end)SE.end=addDays(t,6);
-  const memoOpts=D.memos.map(m=>`<option value="${m.id}" ${SE.links.memo===m.id?'selected':''}>${esc((m.title||'제목 없음').slice(0,40))}</option>`).join('');
-  const ctrOpts=D.counters.map(c=>`<option value="${c.id}" ${SE.links.counter===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
   modal(id?'일정 편집':'새 일정',`
     <label class="fl" for="seT">일정 이름</label>
     <input class="in" id="seT" maxlength="120" placeholder="예: 영어 공부" value="${esc(SE.title)}" autocomplete="off">
@@ -1002,14 +1073,13 @@ function openSchedEditor(id){
     <div id="seTypeBox" style="margin-top:10px"></div>
     <div class="set-g" style="margin-top:14px"><div class="set-r tg"><div><div class="lbl">중요 일정</div><div class="desc">일정표 상단에 우선 표시됩니다</div></div><button type="button" class="sw ${SE.star?'on':''}" id="seStar" data-act="seStar" role="switch" aria-checked="${!!SE.star}" aria-label="중요 일정"></button></div></div>
     <label class="fl">하위 세부 일정 <span class="muted" style="font-weight:500">— 모두 체크하면 상위 일정도 자동 완료</span></label>
+    <div class="hint" style="margin:-2px 2px 8px">각 세부 일정 오른쪽의 연필 버튼으로 상세 내용과 메모·타이머·카운터를 연결할 수 있습니다.</div>
     <div id="seSubs"></div>
     <div class="row"><input class="in" id="seSubIn" placeholder="세부 일정 입력 후 추가" maxlength="100" data-enter="seSubAdd" autocomplete="off"><button type="button" class="btn" data-act="seSubAdd" style="height:46px">${icon('plus')}추가</button></div>
     <label class="fl" for="seD">상세 내용</label>
     <textarea class="in" id="seD" rows="3" placeholder="메모, 준비물, 링크 등 (선택)" style="min-height:84px">${esc(SE.desc)}</textarea>
     <label class="fl">앱 내 기능 연결</label>
-    <div class="row" style="margin-bottom:8px">${icon('memo')}<select class="in" id="seLM" aria-label="연결할 메모"><option value="">메모 연결 안 함</option>${memoOpts}</select></div>
-    <div class="row" style="margin-bottom:8px">${icon('count')}<select class="in" id="seLC" aria-label="연결할 카운터"><option value="">카운터 연결 안 함</option>${ctrOpts}</select></div>
-    <div class="row">${icon('timer')}<input class="in" id="seLT" type="number" inputmode="numeric" min="0" max="999" placeholder="타이머 분 (0 = 연결 안 함)" value="${SE.links.timer||''}" style="flex:1"><span class="small subt">분</span></div>
+    ${linkEditHTML('se',SE.links)}
   `,{id:'editor',onClose:()=>{SE=null},foot:`${id?`<button class="btn ic-only" data-act="delS" data-id="${id}" aria-label="삭제">${icon('trash')}</button>`:''}<button class="btn" data-act="close">취소</button><button class="btn pri" data-act="seSave">저장</button>`});
   seTypeBox();seSubs();
   if(!id)setTimeout(()=>{const i=$('#seT');if(i&&window.matchMedia('(pointer:fine)').matches)i.focus()},300);
@@ -1031,31 +1101,33 @@ function seSubs(){
   b.innerHTML=SE.subs.map((x,i)=>`<div class="erow"><input class="in" value="${esc(x.title)}" data-in="seSubTxt" data-i="${i}" maxlength="100" aria-label="세부 일정 ${i+1}">
     <button type="button" class="ib sm" data-act="seSubMv" data-i="${i}" data-d="-1" aria-label="위로" ${i===0?'disabled':''}>${icon('arrUp')}</button>
     <button type="button" class="ib sm" data-act="seSubMv" data-i="${i}" data-d="1" aria-label="아래로" ${i===SE.subs.length-1?'disabled':''}>${icon('arrDown')}</button>
+    <button type="button" class="ib sm ${subExtra(x)?'has':''}" data-act="seSubEdit" data-i="${i}" aria-label="상세 내용·기능 연결">${icon('edit')}</button>
     <button type="button" class="ib sm" data-act="seSubDel" data-i="${i}" aria-label="삭제">${icon('x')}</button></div>`).join('');
 }
 IN.seSubTxt=t=>{const x=SE.subs[+t.dataset.i];if(x)x.title=t.value};
-A.seSubAdd=()=>{const i=$('#seSubIn');const v=i.value.trim();if(!v){i.focus();return}SE.subs.push({id:uid(),title:v});i.value='';seSubs();i.focus()};
+A.seSubAdd=()=>{const i=$('#seSubIn');const v=i.value.trim();if(!v){i.focus();return}SE.subs.push({id:uid(),title:v,desc:'',links:{memo:'',counter:'',timer:0}});i.value='';seSubs();i.focus()};
 A.seSubMv=t=>{const i=+t.dataset.i,j=i+ +t.dataset.d;if(j<0||j>=SE.subs.length)return;[SE.subs[i],SE.subs[j]]=[SE.subs[j],SE.subs[i]];seSubs()};
 A.seSubDel=t=>{SE.subs.splice(+t.dataset.i,1);seSubs()};
+A.seSubEdit=t=>{const x=SE.subs[+t.dataset.i];if(!x)return;openSubEditor(x,r=>{if(!SE)return;Object.assign(x,r);seSubs()})};
 A.seSave=()=>{
   const title=$('#seT').value.trim();
   if(!title){toast('일정 이름을 입력해 주세요');$('#seT').focus();return}
-  const pend=$('#seSubIn').value.trim();if(pend)SE.subs.push({id:uid(),title:pend});
+  const pend=$('#seSubIn').value.trim();if(pend)SE.subs.push({id:uid(),title:pend,desc:'',links:{memo:'',counter:'',timer:0}});
   SE.subs=SE.subs.filter(x=>x.title.trim());
   if(SE.type==='weekly'&&!SE.days.length){toast('반복할 요일을 하나 이상 선택해 주세요');return}
   if(SE.type==='period'){if(!SE.start||!SE.end){toast('시작일과 종료일을 입력해 주세요');return}if(SE.start>SE.end){toast('종료일이 시작일보다 빠릅니다');return}}
   const data={title,desc:$('#seD').value,type:SE.type,days:SE.days.slice().sort(),start:SE.start,end:SE.end,star:!!SE.star,
-    links:{memo:$('#seLM').value,counter:$('#seLC').value,timer:clamp(parseInt($('#seLT').value)||0,0,999)}};
+    links:readLinks('se')};
   if(SE._id){
     const s=findS(SE._id);if(!s){closeLayer();return}
     const oldSubs=new Map(s.subs.map(x=>[x.id,x]));
     const typeChanged=s.type!==data.type;
     Object.assign(s,data);
-    s.subs=SE.subs.map(x=>Object.assign(oldSubs.get(x.id)||{},{id:x.id,title:x.title.trim()}));
+    s.subs=SE.subs.map(x=>Object.assign(oldSubs.get(x.id)||{},{id:x.id,title:x.title.trim(),desc:x.desc||'',links:clone(x.links||{memo:'',counter:'',timer:0})}));
     if(typeChanged){s.done=false;s.doneDay='';s.subs.forEach(x=>{x.done=false;x.doneDay=''})}
     else if(s.subs.length)setDone(s,s.subs.every(x=>subDone(s,x)));
   }else{
-    D.schedules.push(Object.assign({id:uid(),paused:false,done:false,doneDay:'',created:Date.now()},data,{subs:SE.subs.map(x=>({id:x.id,title:x.title.trim()}))}));
+    D.schedules.push(Object.assign({id:uid(),paused:false,done:false,doneDay:'',created:Date.now()},data,{subs:SE.subs.map(x=>({id:x.id,title:x.title.trim(),desc:x.desc||'',links:clone(x.links||{memo:'',counter:'',timer:0})}))}));
   }
   save();closeLayer(()=>{refresh();toast('저장했습니다')});
 };
