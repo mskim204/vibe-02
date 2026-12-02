@@ -1,0 +1,19 @@
+{
+  "name": "기초 역량 트레이너",
+  "short_name": "기초 트레이너",
+  "description": "발음·맞춤법·타자·반응속도·기억력·시야·암산·스트룹·사고력을 매일 훈련하는 오프라인 종합 트레이닝 앱. 모든 기록은 내 기기에만 저장됩니다.",
+  "id": "trainer.html",
+  "start_url": "trainer.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f6f5",
+  "theme_color": "#161616",
+  "lang": "ko",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "trainer-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "trainer-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "trainer-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
