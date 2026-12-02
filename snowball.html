@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>눈싸움 대작전</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
@@ -138,6 +138,47 @@ button{font-family:inherit;cursor:pointer}
 .resGrid .c{font-size:13px;color:#a9c6e4}
 .resGrid .v{font-family:'Black Han Sans',sans-serif;font-size:24px}
 .resGrid .big{font-size:40px}
+/* ---------- 모바일 터치 조작 ---------- */
+canvas#gl{touch-action:none}
+#touchUI{position:fixed;inset:0;z-index:12;touch-action:none;pointer-events:none}
+#touchUI>*{pointer-events:auto}
+#tZone{position:fixed;inset:0;touch-action:none}
+#joyBase{position:fixed;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.18));pointer-events:none;opacity:0;transition:opacity .15s}
+#joyBase.on{opacity:1}
+#joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#joyHint{position:fixed;left:calc(24px + env(safe-area-inset-left,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));width:110px;height:110px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(255,255,255,.75);pointer-events:none;text-align:center;line-height:1.3}
+.tb{position:fixed;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(14,22,34,.45);color:#fff;font-family:'Black Han Sans',sans-serif;font-size:15px;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(3px);user-select:none;-webkit-user-select:none}
+.tb.on,.tb.down{background:rgba(255,159,46,.85);border-color:#ffd59a;color:#1c1408}
+.tb.dis{opacity:.4}
+#tThrow{width:96px;height:96px;right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));font-size:18px;border-color:#ffc06a}
+#tPack{width:72px;height:72px;right:calc(130px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+#tJump{width:66px;height:66px;right:calc(34px + env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+#tCrouch{width:66px;height:66px;right:calc(118px + env(safe-area-inset-right,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+#tPick{width:54px;height:54px;right:calc(212px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));font-size:13px}
+#tRock{width:54px;height:54px;right:calc(198px + env(safe-area-inset-right,0px));bottom:calc(98px + env(safe-area-inset-bottom,0px));font-size:13px}
+#tPause{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:#fff;font-weight:900;font-size:15px;touch-action:none}
+body.touch #status{display:none}
+body.touch #slots{left:calc(64px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;transform:scale(.72);transform-origin:left top}
+body.touch #hint{bottom:auto;top:96px}
+body.touch #xhair{width:76px;height:76px}
+#rotateHint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;border-radius:14px;background:rgba(10,20,35,.85);border:1px solid var(--line);z-index:30;font-size:15px;text-align:center;pointer-events:none;display:none}
+@media (orientation:portrait){ body.touch.ingame #rotateHint{display:block} }
+@media (max-width:640px){
+  #nickBox{padding:8px;gap:6px} #nickBox label{display:none} #nickBox input{width:92px;font-size:13px}
+  #btnSettings{padding:9px 12px}
+  #home .sub{letter-spacing:4px;font-size:11px}
+  #menu{margin-top:26px;gap:10px}
+  .mbtn{padding:12px 16px;font-size:19px}
+}
+@media (max-height:480px){
+  #home .title{font-size:clamp(36px,7vw,64px)} #menu{margin-top:14px;gap:8px} .mbtn{padding:9px 16px;font-size:18px} .mbtn small{display:none} #homeFoot{display:none}
+  .sbox{min-width:110px;padding:4px 10px} .sbox .sc{font-size:22px} #timer{font-size:28px;min-width:84px;padding:2px 12px} #topbar{top:8px}
+  #goldBanner{top:64px;font-size:15px} #countdown{font-size:80px} #tutPanel{top:8px;padding:8px 12px} #tutPanel .msg{font-size:17px} #tutPanel .sub2{font-size:12px}
+}
+@media (max-height:480px){
+  .panel{padding:14px 18px;max-height:94vh} .panel h2{font-size:24px;margin-bottom:6px} .panel h3{margin:10px 0 6px} .row{margin:4px 0} .btns{margin-top:10px}
+  .code{font-size:34px} #lbQR{width:96px;height:96px}
+}
 /* ---------- 돌 / 뇌진탕 ---------- */
 .rockIcon{width:30px;height:22px;border-radius:46% 54% 50% 40%/55% 50% 50% 45%;background:radial-gradient(circle at 35% 30%,#a39e97,#6a6660 55%,#3e3b38);box-shadow:0 2px 4px rgba(0,0,0,.35)}
 .ballIcon{position:relative}
@@ -254,6 +295,19 @@ button{font-family:inherit;cursor:pointer}
     <div id="tutDots"></div>
   </div>
 </div>
+<div id="touchUI" class="hidden">
+  <div id="tZone"></div>
+  <div id="joyHint">왼쪽 아무 곳이나<br>눌러서 이동</div>
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <button id="tPause" aria-label="일시정지">II</button>
+  <button class="tb" id="tThrow">던지기</button>
+  <button class="tb" id="tPack">뭉치기</button>
+  <button class="tb" id="tJump">점프</button>
+  <button class="tb" id="tCrouch">숙이기</button>
+  <button class="tb" id="tPick">줍기</button>
+  <button class="tb" id="tRock">돌</button>
+</div>
+<div id="rotateHint">화면을 가로로 돌리면 더 편하게 할 수 있어요</div>
 <div id="clickResume" class="hidden"><div>화면을 클릭하면 계속합니다</div></div>
 
 <!-- 설정 -->
@@ -739,6 +793,9 @@ initTextures();
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+// 터치 기기(휴대폰·태블릿): 터치 조작 사용 + 화질을 조금 낮춰 프레임 확보
+const IS_TOUCH = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints>0 && 'ontouchstart' in window);
+if(IS_TOUCH) renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -776,6 +833,7 @@ const hemi = new THREE.HemisphereLight('#c4d8f2', '#e9eef5', 0.8); scene.add(hem
 const sun = new THREE.DirectionalLight('#fff1e2', 2.6);
 sun.position.set(-40, 30, 34); sun.castShadow = true;
 sun.shadow.mapSize.set(3072,3072);
+if(IS_TOUCH) sun.shadow.mapSize.set(1536,1536);
 const sc = sun.shadow.camera; sc.left=-27; sc.right=27; sc.top=27; sc.bottom=-27; sc.near=1; sc.far=150;
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
 scene.add(sun); scene.add(sun.target);
@@ -2213,7 +2271,20 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 /* =========================================================
    입력 (키보드·마우스는 여기서만 읽고, 계산에는 '입력 기록'만 넘김)
    ========================================================= */
-const Input={ keys:new Set(), left:false, right:false, jumpBuf:0, locked:false, dx:0, dy:0 };
+const Input={ keys:new Set(), left:false, right:false, jumpBuf:0, locked:false, dx:0, dy:0,
+  touch:IS_TOUCH, joy:{x:0,y:0}, touchCrouch:false, touchPick:false };
+if(IS_TOUCH) document.body.classList.add('touch');
+// 조작이 게임에 들어가는 상태인가 (PC: 마우스 잠금 / 모바일: 터치, 메뉴가 닫혀 있을 때)
+function controlActive(){ return Game.active && !Game.ended && ui.pause.classList.contains('hidden') && ui.modal.classList.contains('hidden') && (Input.locked || Input.touch); }
+// 조작 이름 (PC 키 / 모바일 버튼)
+const CT={
+  crouch:()=>Input.touch?'[숙이기] 버튼':`[${keyLabel(Settings.data.keys.crouch)}] 또는 [${keyLabel(Settings.data.keys.crouchAlt)}]`,
+  jump:()=>Input.touch?'[점프] 버튼':`[${keyLabel(Settings.data.keys.jump)}]`,
+  pick:()=>Input.touch?'[줍기] 버튼':`[${keyLabel(Settings.data.keys.pickup)}]`,
+  rock:()=>Input.touch?'[돌] 버튼':`[${keyLabel(Settings.data.keys.slot2)}]`,
+  pack:()=>Input.touch?'[뭉치기] 버튼':'우클릭',
+  thr:()=>Input.touch?'[던지기] 버튼':'좌클릭',
+};
 function actionDown(a){ const k=Settings.data.keys; return Input.keys.has(k[a]); }
 function requestLock(){ try{ const r=canvas.requestPointerLock(); if(r&&r.catch) r.catch(()=>{}); }catch(e){} }
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2239,7 +2310,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('keyup',e=>{ Input.keys.delete(e.code); });
-canvas.addEventListener('click',()=>{ if(Game.active && !Game.ended && !Input.locked && ui.pause.classList.contains('hidden')) requestLock(); });
+canvas.addEventListener('click',()=>{ if(Input.touch) return; if(Game.active && !Game.ended && !Input.locked && ui.pause.classList.contains('hidden')) requestLock(); });
 ui.clickResume.addEventListener('click',()=>requestLock());
 window.addEventListener('blur',()=>{ Input.keys.clear(); Input.left=Input.right=false; });
 
@@ -2273,10 +2344,10 @@ const trajPts=new THREE.Points(trajGeo,new THREE.PointsMaterial({ size:0.075, ma
 trajPts.frustumCulled=false; trajPts.visible=false; scene.add(trajPts);
 
 const TUT_STEPS=[
-  { msg:'눈벽 뒤에서 숙여 몸을 숨기세요', sub:()=>`[${keyLabel(Settings.data.keys.crouch)}] 또는 [${keyLabel(Settings.data.keys.crouchAlt)}] 를 누르고 있으면 시점이 낮아지며 눈벽 뒤에 완전히 엄폐됩니다. 앞의 눈벽 뒤에서 1.5초간 숙여보세요.` },
-  { msg:'점프해서 미로를 내려다보세요', sub:()=>`[${keyLabel(Settings.data.keys.jump)}] 점프하면 눈벽 위로 시야가 올라가 통로 구조가 한눈에 보입니다. 벽 뒤에 선 상대는 머리 윗부분만 보여요. 착지 후 0.45초간은 재점프 불가! (2회)` },
-  { msg:'우클릭을 꾹 눌러 눈덩이를 최대로 뭉치세요', sub:()=>'바닥의 눈을 퍼서 뭉칩니다. 오래 누를수록 커지고(조준점 안쪽 파란 링), 뭉치는 동안은 이동이 느려집니다. 숙인 채로도 가능해요.' },
-  { msg:'좌클릭으로 파워를 모아 허수아비를 맞히세요', sub:()=>'좌클릭을 꾹 누르면 파워(바깥 주황 링)가 차오르고 점선 궤적 가이드가 보입니다. 떼는 순간 투척! 머리를 맞히면 HEADSHOT. 눈벽은 서서는 넘겨 던질 수 없을 만큼 높으니, 벽 사이 틈으로 나가거나 점프샷으로 던지세요.' },
+  { msg:'눈벽 뒤에서 숙여 몸을 숨기세요', sub:()=>`${CT.crouch()}${Input.touch?'을 켜면':' 를 누르고 있으면'} 시점이 낮아지며 눈벽 뒤에 완전히 엄폐됩니다. 앞의 눈벽 뒤에서 1.5초간 숙여보세요.` },
+  { msg:'점프해서 미로를 내려다보세요', sub:()=>`${CT.jump()}로 점프하면 눈벽 위로 시야가 올라가 통로 구조가 한눈에 보입니다. 벽 뒤에 선 상대는 머리 윗부분만 보여요. 착지 후 0.45초간은 재점프 불가! (2회)` },
+  { get msg(){ return `${CT.pack()}을 꾹 눌러 눈덩이를 최대로 뭉치세요`; }, sub:()=>'바닥의 눈을 퍼서 뭉칩니다. 오래 누를수록 커지고(조준점 안쪽 파란 링), 뭉치는 동안은 이동이 느려집니다. 숙인 채로도 가능해요.' },
+  { get msg(){ return `${CT.thr()}으로 파워를 모아 허수아비를 맞히세요`; }, sub:()=>`${CT.thr()}을 꾹 누르면 파워(바깥 주황 링)가 차오르고 점선 궤적 가이드가 보입니다.${Input.touch?' 누른 채 끌면 조준도 됩니다.':''} 떼는 순간 투척! 머리를 맞히면 HEADSHOT. 눈벽은 서서는 넘겨 던질 수 없을 만큼 높으니, 벽 사이 틈으로 나가거나 점프샷으로 던지세요.` },
   { msg:'주황 깃발 옆 눈벽을 완전히 부수세요', sub:()=>'큰 눈덩이 + 강한 파워일수록 한 번에 크게 깎입니다. 부서진 벽은 약 17초 뒤 바닥에서 다시 쌓여요.' },
 ];
 const TEAM_NAMES=['블루팀','레드팀'];
@@ -2349,7 +2420,10 @@ const Game = {
       $('nmOp').textContent = this.teamSize===1 ? (opp?opp.name:'') : `상대 팀 · ${TEAM_NAMES[1-mt]}`;
     }
     renderSlots();
-    if(!isHome){ this.suppressPause=false; requestLock(); setTimeout(()=>{ if(this.active && !Input.locked && ui.pause.classList.contains('hidden') && !this.ended) show(ui.clickResume,true); },400); }
+    document.body.classList.toggle('ingame',!isHome); resetTouch(); show($('touchUI'),false);
+    if(!isHome){ this.suppressPause=false;
+      if(Input.touch) goFullscreen();
+      else { requestLock(); setTimeout(()=>{ if(this.active && !Input.locked && !Input.touch && ui.pause.classList.contains('hidden') && !this.ended) show(ui.clickResume,true); },400); } }
     else if(document.pointerLockElement){ this.suppressPause=true; document.exitPointerLock(); }
   },
   start(mode, seed){ // 오프라인 모드 진입점
@@ -2366,7 +2440,7 @@ const Game = {
   setPaused(p){ this.paused = p && this.cfg.canPause; },
   selectSlot(i){
     const pl=this.player; if(!pl || this.ended) return;
-    if(i===1 && pl.inv.rock.count<=0){ hint(`가진 돌이 없어요. 반짝이는 돌을 찾아 [${keyLabel(Settings.data.keys.pickup)}]로 주우세요`,2); return; }
+    if(i===1 && pl.inv.rock.count<=0){ hint(`가진 돌이 없어요. 반짝이는 돌을 찾아 ${CT.pick()}로 주우세요`,2); return; }
     if(i===1 && pl.inv.current.rock){ hint('이미 눈덩이 안에 돌이 들어 있어요. 먼저 던지세요',1.6); return; }
     this.slotSel=i; Sound.play('ui',null,0.5);
   },
@@ -2379,7 +2453,9 @@ const Game = {
     show(ui.pause,true); this.setPaused(true);
     if(Input.locked){ this.suppressPause=true; document.exitPointerLock(); setTimeout(()=>this.suppressPause=false,50); }
   },
-  resume(){ show(ui.pause,false); show(ui.clickResume,true); requestLock(); },
+  resume(){ show(ui.pause,false); resetTouch();
+    if(Input.touch && !Input.locked){ this.setPaused(false); return; }
+    show(ui.clickResume,true); requestLock(); },
   goHome(){ if(LS.online) Net.leave(); this.suppressPause=true; if(document.pointerLockElement) document.exitPointerLock(); setTimeout(()=>{ this.suppressPause=false; },100); this.start('home'); },
   onThrow(f,p){},
   score(att, head, p, ko){
@@ -2478,11 +2554,12 @@ const Game = {
   },
   // 로컬 플레이어 입력 → 입력 기록
   readLocalInput(){
-    const act=Input.locked && ui.pause.classList.contains('hidden');
-    let fz=0,fx=0; if(act){ fz=(actionDown('forward')?1:0)-(actionDown('back')?1:0); fx=(actionDown('right')?1:0)-(actionDown('left')?1:0); }
+    const act=controlActive();
+    let fz=0,fx=0; if(act){ fz=(actionDown('forward')?1:0)-(actionDown('back')?1:0); fx=(actionDown('right')?1:0)-(actionDown('left')?1:0);
+      if(Input.touch && (Input.joy.x||Input.joy.y)){ fz=-Input.joy.y; fx=Input.joy.x; } } // 가상 조이스틱(아날로그)
     const y=this.aim.yaw; let wx=-Math.sin(y)*fz+Math.cos(y)*fx, wz=-Math.cos(y)*fz-Math.sin(y)*fx; const l=Math.hypot(wx,wz); if(l>1){ wx/=l; wz/=l; }
     const jump=act && Input.jumpBuf>0; Input.jumpBuf=Math.max(0,Input.jumpBuf-STEP);
-    return { wx, wz, jump, crouch:act&&(actionDown('crouch')||actionDown('crouchAlt')), pack:act&&Input.right, charge:act&&Input.left, pickup:act&&actionDown('pickup'), rockSel:this.slotSel===1, yaw:this.aim.yaw, pitch:this.aim.pitch };
+    return { wx, wz, jump, crouch:act&&(actionDown('crouch')||actionDown('crouchAlt')||Input.touchCrouch), pack:act&&Input.right, charge:act&&Input.left, pickup:act&&(actionDown('pickup')||Input.touchPick), rockSel:this.slotSel===1, yaw:this.aim.yaw, pitch:this.aim.pitch };
   },
   // ===== 1/60초마다 호출 =====
   tick(){
@@ -2498,13 +2575,13 @@ const Game = {
     const pl=this.player;
     if(pl && !this.ended){
       const K=Settings.data.keys, rc=pl.inv.rock.count;
-      if(this._rc!==undefined && rc>this._rc) hint(`돌을 주웠어요! [${keyLabel(K.slot2)}]로 돌을 고르고 우클릭으로 눈을 뭉치면 돌 눈덩이가 됩니다`,3.2);
+      if(this._rc!==undefined && rc>this._rc) hint(`돌을 주웠어요! ${CT.rock()}으로 돌을 고르고 ${CT.pack()}으로 눈을 뭉치면 돌 눈덩이가 됩니다`,3.2);
       this._rc=rc;
       if(this.slotSel===1 && (pl.inv.current.rock || rc<=0)) this.slotSel=0; // 돌을 넣었으면 슬롯 1로 복귀
-      if(rc<ROCK_MAX && hintTimer<=0 && arena.rocks && arena.rocks.some(r=>Math.hypot(r.x-pl.pos.x,r.z-pl.pos.z)<1.6)) hint(`[${keyLabel(K.pickup)}] 돌 줍기`,0.4);
-      if(Input.left && this.slotSel===1 && !pl.charging && pl.inv.current.size<BALL_MIN && hintTimer<=0) hint('돌은 그냥 던질 수 없어요 — 우클릭으로 눈을 뭉쳐 돌을 감싸세요',1.8);
-      else if(Input.left && !pl.charging && !pl.packing && pl.inv.current.size<BALL_MIN && this.countdownF<=30 && hintTimer<=0) hint('눈덩이가 없어요! 우클릭을 꾹 눌러 먼저 눈을 뭉치세요');
-      if(Input.left && pl.packing && hintTimer<=0) hint('뭉치는 중에는 던질 수 없어요 — 우클릭을 떼세요', 1.2);
+      if(rc<ROCK_MAX && hintTimer<=0 && arena.rocks && arena.rocks.some(r=>Math.hypot(r.x-pl.pos.x,r.z-pl.pos.z)<1.6)) hint(`${CT.pick()} 돌 줍기`,0.4);
+      if(Input.left && this.slotSel===1 && !pl.charging && pl.inv.current.size<BALL_MIN && hintTimer<=0) hint(`돌은 그냥 던질 수 없어요 — ${CT.pack()}으로 눈을 뭉쳐 돌을 감싸세요`,1.8);
+      else if(Input.left && !pl.charging && !pl.packing && pl.inv.current.size<BALL_MIN && this.countdownF<=30 && hintTimer<=0) hint(`눈덩이가 없어요! ${CT.pack()}을 꾹 눌러 먼저 눈을 뭉치세요`);
+      if(Input.left && pl.packing && hintTimer<=0) hint(`뭉치는 중에는 던질 수 없어요 — ${CT.pack()}을 떼세요`, 1.2);
     }
   },
   update(){ this.tick(); }, // 테스트 호환
@@ -2676,6 +2753,15 @@ const Game = {
     const s0=$('slot0'), s1=$('slot1');
     if(s0){ s0.classList.toggle('active',this.slotSel!==1); s1.classList.toggle('active',this.slotSel===1); s1.classList.toggle('locked',pl.inv.rock.count<=0);
       $('rockCnt').textContent=pl.inv.rock.count?'×'+pl.inv.rock.count:''; if(ic) ic.classList.toggle('rock',pl.inv.current.rock); }
+    // 터치 버튼 표시·상태
+    const tOn=Input.touch && !this.ended; show($('touchUI'),tOn);
+    if(tOn){
+      $('tCrouch').classList.toggle('on',Input.touchCrouch);
+      $('tRock').classList.toggle('on',this.slotSel===1); $('tRock').classList.toggle('dis',pl.inv.rock.count<=0 && this.slotSel!==1);
+      $('tRock').textContent=pl.inv.rock.count?`돌×${pl.inv.rock.count}`:'돌';
+      $('tPick').classList.toggle('on', !!(arena.rocks && pl.inv.rock.count<ROCK_MAX && arena.rocks.some(r=>Math.hypot(r.x-pl.pos.x,r.z-pl.pos.z)<1.35)));
+      $('tThrow').classList.toggle('dis', pl.inv.current.size<BALL_MIN && !pl.charging);
+    }
     // 뇌진탕 화면 효과
     const stunned=pl.stun>0; show($('stunFx'),stunned);
     const filt=stunned?`blur(${(1.5+3.5*pl.stun/Math.max(pl.stunMax,0.1)).toFixed(1)}px) saturate(0.55)`:'';
@@ -2704,8 +2790,8 @@ function safeEye(pl){
 function renderSlots(){
   const el=$('slots'); el.innerHTML=''; canvas.style.filter='';
   const K=Settings.data.keys;
-  el.innerHTML=`<div class="slot active" id="slot0"><span class="k">${keyLabel(K.slot1)}</span><div class="ballIcon" id="ballIcon"></div><span id="sizeTxt"></span><span class="lb">눈덩이</span></div>
-    <div class="slot locked" id="slot1"><span class="k">${keyLabel(K.slot2)}</span><div class="rockIcon"></div><span id="rockCnt"></span><span class="lb">돌</span></div>
+  el.innerHTML=`<div class="slot active" id="slot0"><span class="k">${Input.touch?1:keyLabel(K.slot1)}</span><div class="ballIcon" id="ballIcon"></div><span id="sizeTxt"></span><span class="lb">눈덩이</span></div>
+    <div class="slot locked" id="slot1"><span class="k">${Input.touch?2:keyLabel(K.slot2)}</span><div class="rockIcon"></div><span id="rockCnt"></span><span class="lb">돌</span></div>
     <div class="slot locked"><span class="k">3</span><span class="lb">빈 슬롯</span></div>`;
 }
 
@@ -2964,6 +3050,7 @@ function renderKeyList(){
   }
 }
 function renderKeySummary(){
+  if(Input.touch){ $('keySummary').innerHTML=`<span>이동</span><span>화면 왼쪽 누르고 끌기</span><span>시점·조준</span><span>화면 오른쪽 끌기 (던지기 누른 채 끌어도 됨)</span><span>버튼</span><span><b>뭉치기</b><b>던지기</b><b>점프</b><b>숙이기</b><b>줍기</b><b>돌</b></span>`; return; }
   const k=Settings.data.keys; const L=keyLabel;
   $('keySummary').innerHTML=`<span>이동</span><span><b>${L(k.forward)}</b><b>${L(k.left)}</b><b>${L(k.back)}</b><b>${L(k.right)}</b></span>
   <span>점프</span><span><b>${L(k.jump)}</b></span><span>숙이기</span><span><b>${L(k.crouch)}</b><b>${L(k.crouchAlt)}</b></span>
@@ -3000,6 +3087,63 @@ $('rAgain').onclick=()=>{ Sound.play('ui'); if(LS.online || Net.role==='host') N
 $('rLobby').onclick=()=>{ Sound.play('ui'); Net.toLobby(); };
 $('rHome').onclick=()=>{ Sound.play('ui'); Game.goHome(); };
 document.addEventListener('pointerdown',()=>Sound.init(),{once:true});
+
+/* =========================================================
+   모바일 터치 조작
+   - 화면 왼쪽: 누른 자리에 가상 조이스틱이 생겨 이동 (아날로그)
+   - 화면 오른쪽: 끌어서 시점 회전·조준 / [던지기]를 누른 채 끌어도 조준
+   ========================================================= */
+const Touch={ joyId:null, ox:0, oy:0, look:new Map() };
+const TOUCH_LOOK=2.4, JOY_R=52;
+function resetTouch(){
+  Touch.joyId=null; Touch.look.clear(); Input.joy.x=Input.joy.y=0; Input.left=Input.right=false; Input.touchPick=false;
+  $('joyBase').classList.remove('on'); $('joyKnob').style.transform=''; document.querySelectorAll('#touchUI .tb').forEach(b=>b.classList.remove('down'));
+}
+function goFullscreen(){
+  const d=document.documentElement;
+  try{ if(!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({navigationUI:'hide'}).then(()=>{ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(()=>{}); }catch(e){}
+}
+function lookMove(e){ const p=Touch.look.get(e.pointerId); if(!p) return; Input.dx+=(e.clientX-p.x)*TOUCH_LOOK; Input.dy+=(e.clientY-p.y)*TOUCH_LOOK; p.x=e.clientX; p.y=e.clientY; }
+document.addEventListener('touchstart',()=>{ if(!Input.touch){ Input.touch=true; document.body.classList.add('touch'); renderSlots(); } },{passive:true});
+{
+  const zone=$('tZone'), base=$('joyBase'), knob=$('joyKnob');
+  zone.addEventListener('pointerdown',e=>{
+    e.preventDefault(); Sound.init(); if(!controlActive()) return;
+    try{ zone.setPointerCapture(e.pointerId); }catch(err){}
+    if(e.clientX<innerWidth*0.42 && Touch.joyId===null){
+      Touch.joyId=e.pointerId; Touch.ox=e.clientX; Touch.oy=e.clientY;
+      base.style.left=e.clientX+'px'; base.style.top=e.clientY+'px'; base.classList.add('on'); show($('joyHint'),false);
+    } else Touch.look.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  });
+  zone.addEventListener('pointermove',e=>{
+    if(e.pointerId===Touch.joyId){
+      let dx=e.clientX-Touch.ox, dy=e.clientY-Touch.oy; const l=Math.hypot(dx,dy); if(l>JOY_R){ dx*=JOY_R/l; dy*=JOY_R/l; }
+      Input.joy.x=dx/JOY_R; Input.joy.y=dy/JOY_R; knob.style.transform=`translate(${dx}px,${dy}px)`;
+    } else lookMove(e);
+  });
+  const end=e=>{ if(e.pointerId===Touch.joyId){ Touch.joyId=null; Input.joy.x=Input.joy.y=0; knob.style.transform=''; base.classList.remove('on'); } Touch.look.delete(e.pointerId); };
+  zone.addEventListener('pointerup',end); zone.addEventListener('pointercancel',end);
+  // 버튼: 누르는 동안 유지 / look=true 면 누른 채 끌어서 조준
+  const hold=(id,on,off,look)=>{ const el=$(id);
+    el.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); Sound.init(); if(!controlActive()) return;
+      try{ el.setPointerCapture(e.pointerId); }catch(err){} el.classList.add('down'); on(); if(look) Touch.look.set(e.pointerId,{x:e.clientX,y:e.clientY}); });
+    const up=e=>{ if(!el.classList.contains('down')) return; el.classList.remove('down'); off(); Touch.look.delete(e.pointerId); };
+    el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+    if(look) el.addEventListener('pointermove',lookMove);
+    el.addEventListener('contextmenu',e=>e.preventDefault()); };
+  hold('tThrow',()=>{ Input.left=true; },()=>{ Input.left=false; },true);
+  hold('tPack',()=>{ Input.right=true; },()=>{ Input.right=false; },true);
+  hold('tPick',()=>{ Input.touchPick=true; },()=>{ Input.touchPick=false; },false);
+  hold('tJump',()=>{ Input.jumpBuf=0.12; },()=>{},false);
+  hold('tCrouch',()=>{ Input.touchCrouch=!Input.touchCrouch; },()=>{},false);
+  hold('tRock',()=>{ Game.selectSlot(Game.slotSel===1?0:1); },()=>{},false);
+  $('tPause').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); if(Game.active && !Game.ended) Game.openPause(); });
+}
+// 앱이 백그라운드로 가면 (싱글 모드) 자동 일시정지
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && Game.active && !Game.ended && ui.pause.classList.contains('hidden')) Game.openPause(); });
+if(IS_TOUCH) document.querySelectorAll('#settings label, #pause label').forEach(l=>{ if(l.textContent==='마우스 감도') l.textContent='시점 감도'; });
+if(IS_TOUCH) document.querySelectorAll('#settings h3, #pause h3').forEach(h=>{ if(h.textContent==='마우스 & 사운드') h.textContent='감도 & 사운드'; });
+if(IS_TOUCH) $('homeFoot').textContent='왼쪽 드래그 이동 · 오른쪽 드래그 시점/조준 · 뭉치기·던지기·점프·숙이기·줍기 버튼 · 가로 화면 권장';
 
 /* =========================================================
    메인 루프 — 고정 60Hz 시뮬레이션 (Delta Time 누산기)
